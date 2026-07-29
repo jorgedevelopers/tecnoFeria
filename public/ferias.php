@@ -12,7 +12,9 @@ $busqueda = $_GET["buscar"] ?? "";
 $filtroFecha = $_GET["fecha"] ?? "";
 $filtroCategoria = $_GET["categoria"] ?? "";
 
-$condiciones = [];
+$condiciones = [
+    "ferias.estado_publicacion = 'publicada'"
+];
 $parametros = [];
 
 if (!empty($busqueda)) {
@@ -179,7 +181,7 @@ require_once("../templates/breadcrumb.php");
 
     <?php if (count($ferias) === 0) : ?>
         <div class="alert alert-info">
-            No se encontraron ferias.
+            No se encontraron ferias publicadas que coincidan con los filtros seleccionados.
         </div>
     <?php endif; ?>
 

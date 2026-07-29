@@ -22,8 +22,8 @@ if (session_status() === PHP_SESSION_NONE) {
 | Se obtienen las tres ferias agregadas más recientemente.
 | También se consulta el nombre del usuario organizador.
 |
-| Se considera que las ferias almacenadas en la tabla "ferias"
-| son las ferias públicas del sistema.
+| Solamente se muestran las ferias cuyo estado de publicación
+| fue aprobado por un administrador.
 |
 */
 
@@ -34,6 +34,7 @@ $sql = "
     FROM ferias
     LEFT JOIN users
         ON ferias.organizador_id = users.id
+    WHERE ferias.estado_publicacion = 'publicada'
     ORDER BY ferias.created_at DESC
     LIMIT 3
 ";
