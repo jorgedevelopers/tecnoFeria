@@ -183,16 +183,16 @@ include("../templates/header.php");
 
                                         <strong>Fecha:</strong>
 
-                                        <?php
-                                        if (!empty($feria["fecha"])) {
-                                            echo date(
-                                                "d/m/Y",
-                                                strtotime($feria["fecha"])
-                                            );
-                                        } else {
-                                            echo "Sin fecha";
-                                        }
-                                        ?>
+<?php
+if (!empty($feria["fecha"])) {
+    echo date(
+        "d/m/Y",
+        strtotime($feria["fecha"])
+    );
+} else {
+    echo "Sin fecha";
+}
+?>
 
                                     </p>
 
