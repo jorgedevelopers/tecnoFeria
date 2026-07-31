@@ -222,10 +222,10 @@ require_once("../templates/breadcrumb.php");
                             <?= htmlspecialchars($feria["descripcion"]) ?>
                         </p>
 
-                        <p class="mb-1">
-                            <strong>Fecha:</strong>
-                            <?= htmlspecialchars($feria["fecha"]) ?>
-                        </p>
+<p class="mb-1">
+    <strong>📅 Fecha:</strong>
+    <?= date("d/m/Y", strtotime($feria["fecha"])) ?>
+</p>
 
                         <p class="mb-1">
                             <strong>Ubicación:</strong>
