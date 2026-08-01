@@ -476,10 +476,20 @@ foreach ($comentarios as $comentario) {
 
             <?php endif; ?>
 
-            <p>
-                <strong>Fecha:</strong>
-                <?= htmlspecialchars($feria["fecha"]) ?>
-            </p>
+<p>
+    <strong>📅 Fecha:</strong>
+
+    <?php if (!empty($feria["fecha"])) : ?>
+
+        <?= date("d/m/Y", strtotime($feria["fecha"])) ?>
+
+    <?php else : ?>
+
+        Sin fecha
+
+    <?php endif; ?>
+
+</p>
 
 <p>
     <strong>Ubicación:</strong>
