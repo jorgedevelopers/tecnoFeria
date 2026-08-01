@@ -1,6 +1,7 @@
 <?php
 require_once("../config/app.php");
 require_once("../config/database.php");
+require_once("../config/helpers.php");
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -20,9 +21,11 @@ if (!isset($_SESSION["user_rol"]) || $_SESSION["user_rol"] !== "admin") {
    FUNCIONES AUXILIARES
 ========================================================= */
 
-function e(?string $valor): string
-{
-    return htmlspecialchars((string) $valor, ENT_QUOTES, "UTF-8");
+if (!function_exists("e")) {
+    function e(?string $valor): string
+    {
+        return htmlspecialchars((string) $valor, ENT_QUOTES, "UTF-8");
+    }
 }
 
 function redirigirAdmin(string $mensaje, string $tipo = "success", string $seccion = "resumen"): void
@@ -1300,7 +1303,7 @@ if (
                                             <?php endif; ?>
                                         </td>
 
-                                        <td><?= e($usuario["created_at"] ?? "-") ?></td>
+                                        <td><?= e(formatearFecha($usuario["created_at"] ?? null)) ?></td>
 
                                         <td>
                                             <div class="d-flex flex-wrap gap-2">
@@ -1582,7 +1585,7 @@ if (
                                         </td>
 
                                         <td>
-                                            <?= e($feria["fecha"] ?? "-") ?>
+                                            <?= e(formatearFecha($feria["fecha"] ?? null)) ?>
                                             <div class="small text-muted">
                                                 <?= e($feria["ubicacion"] ?? "") ?>
                                             </div>
@@ -1682,7 +1685,7 @@ if (
                                                             <dd class="col-sm-8"><?= e($feria["categoria"] ?? "-") ?></dd>
 
                                                             <dt class="col-sm-4">Fecha</dt>
-                                                            <dd class="col-sm-8"><?= e($feria["fecha"] ?? "-") ?></dd>
+                                                            <dd class="col-sm-8"><?= e(formatearFecha($feria["fecha"] ?? null)) ?></dd>
 
                                                             <dt class="col-sm-4">Ubicación</dt>
                                                             <dd class="col-sm-8"><?= e($feria["ubicacion"] ?? "-") ?></dd>
@@ -1811,7 +1814,7 @@ if (
                                                 </form>
                                             </td>
 
-                                            <td><?= e($publicacion["fecha_publicacion"] ?? "-") ?></td>
+                                            <td><?= e(formatearFecha($publicacion["fecha_publicacion"] ?? null)) ?></td>
 
                                             <td>
                                                 <form method="POST" action="/admin.php#publicaciones">
@@ -1929,7 +1932,7 @@ if (
                                                 </form>
                                             </td>
 
-                                            <td><?= e($comentario["fecha_comentario"] ?? "-") ?></td>
+                                            <td><?= e(formatearFecha($comentario["fecha_comentario"] ?? null)) ?></td>
 
                                             <td>
                                                 <form method="POST" action="/admin.php#comentarios">
@@ -2027,9 +2030,9 @@ if (
                                                 <?= e($participacion["feria_titulo"] ?? "Sin feria") ?>
                                             </td>
 
-                                            <td><?= e($participacion["feria_fecha"] ?? "-") ?></td>
+                                            <td><?= e(formatearFecha($participacion["feria_fecha"] ?? null)) ?></td>
 
-                                            <td><?= e($participacion["fecha_participacion"] ?? "-") ?></td>
+                                            <td><?= e(formatearFecha($participacion["fecha_participacion"] ?? null)) ?></td>
 
                                             <td>
                                                 <div class="d-flex flex-wrap gap-2">
