@@ -1,6 +1,7 @@
 <?php
 require_once("../config/database.php");
 require_once("../config/app.php");
+require_once("../config/helpers.php");
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -61,284 +62,267 @@ $feriasFavoritas = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         <section class="col-lg-9">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <?php
-$breadcrumb = [
-    "Inicio" => "/index.php",
-    "Mi panel" => null
-];
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <?php
+                $breadcrumb = [
+                    "Inicio" => "/index.php",
+                    "Mi panel" => null
+                ];
 
-require_once("../templates/breadcrumb.php");
-?>
-        <h1>Mi panel</h1>
-        <div class="d-flex flex-wrap gap-2 mb-4">
+                require_once("../templates/breadcrumb.php");
+                ?>
+                <h1>Mi panel</h1>
+                <div class="d-flex flex-wrap gap-2 mb-4">
 
-    <a href="/crear_feria.php" class="btn btn-primary">
-        ➕ Crear feria
-    </a>
+                    <a href="/crear_feria.php" class="btn btn-primary">
+                        ➕ Crear feria
+                    </a>
 
-    <a href="/perfil.php?id=<?= $_SESSION["user_id"] ?>" class="btn btn-outline-dark">
-        👤 Mi perfil
-    </a>
+                    <a href="/perfil.php?id=<?= $_SESSION["user_id"] ?>" class="btn btn-outline-dark">
+                        👤 Mi perfil
+                    </a>
 
-    <a href="/editar_perfil.php" class="btn btn-outline-secondary">
-        ⚙️ Editar perfil
-    </a>
+                    <a href="/editar_perfil.php" class="btn btn-outline-secondary">
+                        ⚙️ Editar perfil
+                    </a>
 
-    <a href="/ferias.php" class="btn btn-outline-primary">
-        🎪 Ver ferias
-    </a>
+                    <a href="/ferias.php" class="btn btn-outline-primary">
+                        🎪 Ver ferias
+                    </a>
 
-</div>
+                </div>
 
-        
-    </div>
 
-    <!-- FERIAS ORGANIZADAS -->
+            </div>
 
-    <h2 id="mis-ferias" class="mb-4">
-    Ferias que organicé
-</h2>
+            <!-- FERIAS ORGANIZADAS -->
 
-    <?php if (count($feriasOrganizadas) === 0) : ?>
+            <h2 id="mis-ferias" class="mb-4">
+                Ferias que organicé
+            </h2>
 
-        <div class="alert alert-info mb-5">
-            Todavía no organizaste ninguna feria.
-        </div>
+            <?php if (count($feriasOrganizadas) === 0) : ?>
 
-    <?php else : ?>
+                <div class="alert alert-info mb-5">
+                    Todavía no organizaste ninguna feria.
+                </div>
 
-        <div class="row mb-5">
+            <?php else : ?>
 
-            <?php foreach ($feriasOrganizadas as $feria) : ?>
+                <div class="row mb-5">
 
-                <div class="col-lg-4 col-md-6 mb-4">
+                    <?php foreach ($feriasOrganizadas as $feria) : ?>
 
-                    <div class="card h-100 shadow-sm">
+                        <div class="col-lg-4 col-md-6 mb-4">
 
-                        <?php if (!empty($feria["flyer"])) : ?>
+                            <div class="card h-100 shadow-sm">
 
-                            <img
-                                src="<?= htmlspecialchars($feria["flyer"]) ?>"
-                                class="card-img-top"
-                                alt="Flyer"
-                                style="height:220px; object-fit:cover;"
-                            >
+                                <?php if (!empty($feria["flyer"])) : ?>
 
-                        <?php endif; ?>
+                                    <img
+                                        src="<?= htmlspecialchars($feria["flyer"]) ?>"
+                                        class="card-img-top"
+                                        alt="Flyer"
+                                        style="height:220px; object-fit:cover;">
 
-                        <div class="card-body d-flex flex-column">
+                                <?php endif; ?>
 
-                            <h4>
-                                <?= htmlspecialchars($feria["titulo"]) ?>
-                            </h4>
+                                <div class="card-body d-flex flex-column">
 
-                            <?php if (!empty($feria["categoria"])) : ?>
-                                <span class="badge bg-primary mb-2 align-self-start">
-                                    <?= htmlspecialchars($feria["categoria"]) ?>
-                                </span>
-                            <?php endif; ?>
+                                    <h4>
+                                        <?= htmlspecialchars($feria["titulo"]) ?>
+                                    </h4>
 
-                            <p>
-                                <?= htmlspecialchars($feria["descripcion"]) ?>
-                            </p>
+                                    <?php if (!empty($feria["categoria"])) : ?>
+                                        <span class="badge bg-primary mb-2 align-self-start">
+                                            <?= htmlspecialchars($feria["categoria"]) ?>
+                                        </span>
+                                    <?php endif; ?>
 
-                            <p>
-                                <strong>Fecha:</strong>
-                                <?= htmlspecialchars($feria["fecha"]) ?>
-                            </p>
+                                    <p>
+                                        <?= htmlspecialchars($feria["descripcion"]) ?>
+                                    </p>
 
-                            <div class="d-flex gap-2 mt-auto flex-wrap">
+                                    <?= htmlspecialchars(formatearFecha($feria["fecha"] ?? null)) ?>
 
-                                <a
-                                    href="/feria.php?id=<?= $feria["id"] ?>"
-                                    class="btn btn-outline-primary"
-                                >
-                                    Ver detalle
-                                </a>
+                                    <div class="d-flex gap-2 mt-auto flex-wrap">
 
-                                <a
-                                    href="/editar_feria.php?id=<?= $feria["id"] ?>"
-                                    class="btn btn-warning"
-                                >
-                                    Editar
-                                </a>
+                                        <a
+                                            href="/feria.php?id=<?= $feria["id"] ?>"
+                                            class="btn btn-outline-primary">
+                                            Ver detalle
+                                        </a>
 
-                                <a
-                                    href="/eliminar_feria.php?id=<?= $feria["id"] ?>"
-                                    class="btn btn-danger"
-                                    onclick="return confirm('¿Seguro que querés eliminar esta feria?')"
-                                >
-                                    Eliminar
-                                </a>
+                                        <a
+                                            href="/editar_feria.php?id=<?= $feria["id"] ?>"
+                                            class="btn btn-warning">
+                                            Editar
+                                        </a>
+
+                                        <a
+                                            href="/eliminar_feria.php?id=<?= $feria["id"] ?>"
+                                            class="btn btn-danger"
+                                            onclick="return confirm('¿Seguro que querés eliminar esta feria?')">
+                                            Eliminar
+                                        </a>
+
+                                    </div>
+
+                                </div>
 
                             </div>
 
                         </div>
 
-                    </div>
+                    <?php endforeach; ?>
 
                 </div>
 
-            <?php endforeach; ?>
+            <?php endif; ?>
 
-        </div>
+            <!-- PARTICIPANDO -->
 
-    <?php endif; ?>
+            <h2 id="participaciones" class="mb-4">
+                Ferias donde participo
+            </h2>
 
-    <!-- PARTICIPANDO -->
+            <?php if (count($feriasParticipando) === 0) : ?>
 
-    <h2 id="participaciones" class="mb-4">
-    Ferias donde participo
-</h2>
+                <div class="alert alert-info mb-5">
+                    Todavía no participás en ninguna feria.
+                </div>
 
-    <?php if (count($feriasParticipando) === 0) : ?>
+            <?php else : ?>
 
-        <div class="alert alert-info mb-5">
-            Todavía no participás en ninguna feria.
-        </div>
+                <div class="row mb-5">
 
-    <?php else : ?>
+                    <?php foreach ($feriasParticipando as $feria) : ?>
 
-        <div class="row mb-5">
+                        <div class="col-lg-4 col-md-6 mb-4">
 
-            <?php foreach ($feriasParticipando as $feria) : ?>
+                            <div class="card h-100 shadow-sm">
 
-                <div class="col-lg-4 col-md-6 mb-4">
+                                <?php if (!empty($feria["flyer"])) : ?>
 
-                    <div class="card h-100 shadow-sm">
+                                    <img
+                                        src="<?= htmlspecialchars($feria["flyer"]) ?>"
+                                        class="card-img-top"
+                                        alt="Flyer"
+                                        style="height:220px; object-fit:cover;">
 
-                        <?php if (!empty($feria["flyer"])) : ?>
+                                <?php endif; ?>
 
-                            <img
-                                src="<?= htmlspecialchars($feria["flyer"]) ?>"
-                                class="card-img-top"
-                                alt="Flyer"
-                                style="height:220px; object-fit:cover;"
-                            >
+                                <div class="card-body d-flex flex-column">
 
-                        <?php endif; ?>
+                                    <h4>
+                                        <?= htmlspecialchars($feria["titulo"]) ?>
+                                    </h4>
 
-                        <div class="card-body d-flex flex-column">
+                                    <?php if (!empty($feria["categoria"])) : ?>
+                                        <span class="badge bg-primary mb-2 align-self-start">
+                                            <?= htmlspecialchars($feria["categoria"]) ?>
+                                        </span>
+                                    <?php endif; ?>
 
-                            <h4>
-                                <?= htmlspecialchars($feria["titulo"]) ?>
-                            </h4>
+                                    <p>
+                                        <?= htmlspecialchars($feria["descripcion"]) ?>
+                                    </p>
 
-                            <?php if (!empty($feria["categoria"])) : ?>
-                                <span class="badge bg-primary mb-2 align-self-start">
-                                    <?= htmlspecialchars($feria["categoria"]) ?>
-                                </span>
-                            <?php endif; ?>
+                                    <?= htmlspecialchars(formatearFecha($feria["fecha"] ?? null)) ?>
 
-                            <p>
-                                <?= htmlspecialchars($feria["descripcion"]) ?>
-                            </p>
+                                    <div class="mt-auto">
 
-                            <p>
-                                <strong>Fecha:</strong>
-                                <?= htmlspecialchars($feria["fecha"]) ?>
-                            </p>
+                                        <a
+                                            href="/feria.php?id=<?= $feria["id"] ?>"
+                                            class="btn btn-outline-primary">
+                                            Ver detalle
+                                        </a>
 
-                            <div class="mt-auto">
+                                    </div>
 
-                                <a
-                                    href="/feria.php?id=<?= $feria["id"] ?>"
-                                    class="btn btn-outline-primary"
-                                >
-                                    Ver detalle
-                                </a>
+                                </div>
 
                             </div>
 
                         </div>
 
-                    </div>
+                    <?php endforeach; ?>
 
                 </div>
 
-            <?php endforeach; ?>
+            <?php endif; ?>
 
-        </div>
+            <!-- FAVORITOS -->
 
-    <?php endif; ?>
+            <h2 id="favoritos" class="mb-4">
+                ❤️ Mis ferias favoritas
+            </h2>
 
-    <!-- FAVORITOS -->
+            <?php if (count($feriasFavoritas) === 0) : ?>
 
-    <h2 id="favoritos" class="mb-4">
-    ❤️ Mis ferias favoritas
-</h2>
+                <div class="alert alert-info">
+                    Todavía no guardaste ferias favoritas.
+                </div>
 
-    <?php if (count($feriasFavoritas) === 0) : ?>
+            <?php else : ?>
 
-        <div class="alert alert-info">
-            Todavía no guardaste ferias favoritas.
-        </div>
+                <div class="row">
 
-    <?php else : ?>
+                    <?php foreach ($feriasFavoritas as $feria) : ?>
 
-        <div class="row">
+                        <div class="col-lg-4 col-md-6 mb-4">
 
-            <?php foreach ($feriasFavoritas as $feria) : ?>
+                            <div class="card h-100 shadow-sm">
 
-                <div class="col-lg-4 col-md-6 mb-4">
+                                <?php if (!empty($feria["flyer"])) : ?>
 
-                    <div class="card h-100 shadow-sm">
+                                    <img
+                                        src="<?= htmlspecialchars($feria["flyer"]) ?>"
+                                        class="card-img-top"
+                                        alt="Flyer"
+                                        style="height:220px; object-fit:cover;">
 
-                        <?php if (!empty($feria["flyer"])) : ?>
+                                <?php endif; ?>
 
-                            <img
-                                src="<?= htmlspecialchars($feria["flyer"]) ?>"
-                                class="card-img-top"
-                                alt="Flyer"
-                                style="height:220px; object-fit:cover;"
-                            >
+                                <div class="card-body d-flex flex-column">
 
-                        <?php endif; ?>
+                                    <h4>
+                                        <?= htmlspecialchars($feria["titulo"]) ?>
+                                    </h4>
 
-                        <div class="card-body d-flex flex-column">
+                                    <?php if (!empty($feria["categoria"])) : ?>
+                                        <span class="badge bg-primary mb-2 align-self-start">
+                                            <?= htmlspecialchars($feria["categoria"]) ?>
+                                        </span>
+                                    <?php endif; ?>
 
-                            <h4>
-                                <?= htmlspecialchars($feria["titulo"]) ?>
-                            </h4>
+                                    <p>
+                                        <?= htmlspecialchars($feria["descripcion"]) ?>
+                                    </p>
 
-                            <?php if (!empty($feria["categoria"])) : ?>
-                                <span class="badge bg-primary mb-2 align-self-start">
-                                    <?= htmlspecialchars($feria["categoria"]) ?>
-                                </span>
-                            <?php endif; ?>
+                                    <?= htmlspecialchars(formatearFecha($feria["fecha"] ?? null)) ?>
 
-                            <p>
-                                <?= htmlspecialchars($feria["descripcion"]) ?>
-                            </p>
+                                    <div class="mt-auto">
 
-                            <p>
-                                <strong>Fecha:</strong>
-                                <?= htmlspecialchars($feria["fecha"]) ?>
-                            </p>
+                                        <a
+                                            href="/feria.php?id=<?= $feria["id"] ?>"
+                                            class="btn btn-outline-primary">
+                                            Ver detalle
+                                        </a>
 
-                            <div class="mt-auto">
+                                    </div>
 
-                                <a
-                                    href="/feria.php?id=<?= $feria["id"] ?>"
-                                    class="btn btn-outline-primary"
-                                >
-                                    Ver detalle
-                                </a>
+                                </div>
 
                             </div>
 
                         </div>
 
-                    </div>
+                    <?php endforeach; ?>
 
                 </div>
 
-            <?php endforeach; ?>
-
-        </div>
-
-    <?php endif; ?>
+            <?php endif; ?>
 
         </section>
 

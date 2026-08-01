@@ -963,28 +963,28 @@ document.addEventListener("DOMContentLoaded", function () {
         "top-right"
     );
 
-    new mapboxgl.Marker({
-        color: "#dc3545"
-    })
+    const tituloFeria = <?= json_encode(
+    $feria["titulo"] ?? "",
+    JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
+) ?>;
+
+const ubicacionFeria = <?= json_encode(
+    $feria["ubicacion"] ?? "",
+    JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
+) ?>;
+
+new mapboxgl.Marker({
+    color: "#dc3545"
+})
     .setLngLat([longitud, latitud])
     .setPopup(
         new mapboxgl.Popup({
             offset: 25
         }).setHTML(
-            "<strong><?= htmlspecialchars(
-                $feria["titulo"],
-                ENT_QUOTES,
-                "UTF-8"
-            ) ?></strong><br>" +
-            "<?= htmlspecialchars(
-                $feria["ubicacion"],
-                ENT_QUOTES,
-                "UTF-8"
-            ) ?>"
+            "<strong>" + tituloFeria + "</strong><br>" + ubicacionFeria
         )
     )
     .addTo(mapa);
-
 });
 </script>
 
