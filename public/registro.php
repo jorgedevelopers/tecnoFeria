@@ -131,7 +131,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($postRechazadoPorTamano) {
         $mensaje = "Los archivos seleccionados superan el tamaño total permitido por el servidor. Las fotos se optimizan automáticamente antes del envío, pero si el problema continúa seleccioná imágenes más livianas.";
         $tipo = "danger";
-    } elseif (!hash_equals($_SESSION["csrf_registro"], $_POST["csrf_token"] ?? "")) {
+    } elseif (!hash_equals(
+    $_SESSION["csrf_registro"] ?? "",
+    $_POST["csrf_token"] ?? ""
+)) {
+    error_log(
+        "Fallo CSRF registro"
+        . " | session_id=" . session_id()
+        . " | token_sesion=" . (!empty($_SESSION["csrf_registro"]) ? "si" : "no")
+        . " | token_post=" . (!empty($_POST["csrf_token"]) ? "si" : "no")
+        . " | post=" . count($_POST)
+        . " | files=" . count($_FILES)
+        . " | content_length=" . ($_SERVER["CONTENT_LENGTH"] ?? "0")
+    );
         $mensaje = "La sesión del formulario venció. Recargá la página e intentá nuevamente.";
         $tipo = "danger";
     } elseif (!in_array($datos["tipo_cuenta"], ["persona", "institucion"], true)) {
