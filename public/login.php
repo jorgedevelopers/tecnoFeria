@@ -6,43 +6,73 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+$mensaje = null;
+$tipoMensaje = "danger";
 
-    $email = trim($_POST["email"]);
-    $password = $_POST["password"];
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $email = trim($_POST["email"] ?? "");
+    $password = $_POST["password"] ?? "";
 
-    try {
-
-        $sql = "SELECT *
+    if ($email === "" || $password === "") {
+        $mensaje = "Completá el email y la contraseña.";
+        $tipoMensaje = "warning";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $mensaje = "El email ingresado no es válido.";
+        $tipoMensaje = "warning";
+    } else {
+        try {
+            $sql = "
+                SELECT *
                 FROM users
-                WHERE email = :email
-                LIMIT 1";
+                WHERE LOWER(email) = LOWER(:email)
+                LIMIT 1
+            ";
 
-        $stmt = $conn->prepare($sql);
-        $stmt->bindParam(":email", $email);
-        $stmt->execute();
+            $stmt = $conn->prepare($sql);
+            $stmt->execute([
+                ":email" => $email
+            ]);
 
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($user && password_verify($password, $user["password"])) {
+            if ($user && password_verify($password, $user["password"])) {
+                $estadoVerificacion = $user["estado_verificacion"] ?? "verificado";
 
-            $_SESSION["user_id"] = $user["id"];
-            $_SESSION["user_nombre"] = $user["nombre"];
-            $_SESSION["user_rol"] = $user["rol"];
+                if ($estadoVerificacion === "rechazado") {
+                    $motivo = trim($user["motivo_rechazo"] ?? "");
 
-            header("Location: /index.php");
-            exit;
+                    $mensaje = "Tu solicitud de registro fue rechazada.";
 
-        } else {
+                    if ($motivo !== "") {
+                        $mensaje .= " Motivo: " . $motivo;
+                    }
 
-            $mensaje = "❌ Email o contraseña incorrectos";
+                    $tipoMensaje = "danger";
+                } elseif ($estadoVerificacion === "pendiente") {
+                    $mensaje = "Tu cuenta todavía está pendiente de verificación por un administrador.";
+                    $tipoMensaje = "warning";
+                } else {
+                    session_regenerate_id(true);
 
+                    $_SESSION["user_id"] = $user["id"];
+                    $_SESSION["user_nombre"] = $user["nombre"];
+                    $_SESSION["user_rol"] = $user["rol"];
+                    $_SESSION["tipo_participacion"] =
+                        $user["tipo_participacion"] ?? "participante";
+
+                    header("Location: /index.php");
+                    exit;
+                }
+            } else {
+                $mensaje = "Email o contraseña incorrectos.";
+                $tipoMensaje = "danger";
+            }
+        } catch (PDOException $e) {
+            error_log("Error al iniciar sesión: " . $e->getMessage());
+
+            $mensaje = "No se pudo iniciar sesión por un inconveniente del sistema.";
+            $tipoMensaje = "danger";
         }
-
-    } catch (PDOException $e) {
-
-        $mensaje = "❌ Error al iniciar sesión";
-
     }
 }
 ?>
@@ -50,113 +80,139 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <?php include("../templates/header.php"); ?>
 
 <div class="container py-5">
-
     <div class="row justify-content-center">
-
         <div class="col-md-6">
 
             <div class="card shadow-sm">
-
                 <div class="card-body">
 
                     <h2 class="mb-4">
                         Iniciar sesión
                     </h2>
-<?php if (isset($mensaje)) : ?>
 
-    <div class="alert alert-danger">
-        <?= $mensaje ?>
-    </div>
+                    <?php if ($mensaje) : ?>
+                        <div
+                            class="alert alert-<?= htmlspecialchars(
+                                $tipoMensaje,
+                                ENT_QUOTES,
+                                "UTF-8"
+                            ) ?>"
+                            role="alert"
+                        >
+                            <div class="fw-semibold mb-1">
+                                <?php if ($tipoMensaje === "warning") : ?>
+                                    Cuenta pendiente
+                                <?php elseif ($tipoMensaje === "danger") : ?>
+                                    No se pudo iniciar sesión
+                                <?php else : ?>
+                                    Información
+                                <?php endif; ?>
+                            </div>
 
-<?php endif; ?>
+                            <div>
+                                <?= htmlspecialchars(
+                                    $mensaje,
+                                    ENT_QUOTES,
+                                    "UTF-8"
+                                ) ?>
+                            </div>
 
-<?php if (isset($_SESSION["password_reset_success"])) : ?>
+                            <?php if (
+                                $tipoMensaje === "danger" &&
+                                str_contains($mensaje, "rechazada")
+                            ) : ?>
+                                <div class="mt-3">
+                                    <a
+                                        href="/contacto.php"
+                                        class="btn btn-sm btn-outline-danger"
+                                    >
+                                        Contactar a la administración
+                                    </a>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
 
-    <div class="alert alert-success">
-        <?= htmlspecialchars(
-            $_SESSION["password_reset_success"],
-            ENT_QUOTES,
-            "UTF-8"
-        ) ?>
-    </div>
+                    <?php if (isset($_SESSION["password_reset_success"])) : ?>
+                        <div class="alert alert-success">
+                            <?= htmlspecialchars(
+                                $_SESSION["password_reset_success"],
+                                ENT_QUOTES,
+                                "UTF-8"
+                            ) ?>
+                        </div>
 
-    <?php unset($_SESSION["password_reset_success"]); ?>
+                        <?php unset($_SESSION["password_reset_success"]); ?>
+                    <?php endif; ?>
 
-<?php endif; ?>
-<?php if (isset($_SESSION["registro_success"])) : ?>
+                    <?php if (isset($_SESSION["registro_success"])) : ?>
+                        <div class="alert alert-success">
+                            <?= htmlspecialchars(
+                                $_SESSION["registro_success"],
+                                ENT_QUOTES,
+                                "UTF-8"
+                            ) ?>
+                        </div>
 
-    <div class="alert alert-success">
-        <?= htmlspecialchars(
-            $_SESSION["registro_success"],
-            ENT_QUOTES,
-            "UTF-8"
-        ) ?>
-    </div>
+                        <?php unset($_SESSION["registro_success"]); ?>
+                    <?php endif; ?>
 
-    <?php unset($_SESSION["registro_success"]); ?>
-
-<?php endif; ?>
-
-<form method="POST">
-
+                    <form method="POST">
                         <div class="mb-3">
-
-                            <label class="form-label">
+                            <label class="form-label" for="email">
                                 Email
                             </label>
 
                             <input
                                 type="email"
+                                id="email"
                                 name="email"
                                 class="form-control"
+                                value="<?= htmlspecialchars(
+                                    $_POST["email"] ?? "",
+                                    ENT_QUOTES,
+                                    "UTF-8"
+                                ) ?>"
                                 required
                             >
-
                         </div>
 
                         <div class="mb-3">
-
-                            <label class="form-label">
+                            <label class="form-label" for="password">
                                 Contraseña
                             </label>
 
                             <input
                                 type="password"
+                                id="password"
                                 name="password"
                                 class="form-control"
                                 required
                             >
-
                         </div>
 
-<button
-    type="submit"
-    class="btn btn-primary w-100"
->
-    Ingresar
-</button>
+                        <button
+                            type="submit"
+                            class="btn btn-primary w-100"
+                        >
+                            Ingresar
+                        </button>
 
-<div class="text-center mt-3">
-
-    <a
-        href="/recuperar_password.php"
-        class="text-decoration-none"
-    >
-        ¿Olvidaste tu contraseña?
-    </a>
-
-</div>
-
+                        <div class="text-center mt-3">
+                            <a
+                                href="/recuperar_password.php"
+                                class="text-decoration-none"
+                            >
+                                ¿Olvidaste tu contraseña?
+                            </a>
+                        </div>
                     </form>
 
                 </div>
-
             </div>
 
         </div>
-
     </div>
-
 </div>
 
 <?php include("../templates/footer.php"); ?>
