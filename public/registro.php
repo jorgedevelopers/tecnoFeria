@@ -1,18 +1,46 @@
-Biblioteca
-/
-ExpoFeria Tecno
-/
-registro_completo_tipo_participacion.php
-
-
 <?php
+
+/*
+|--------------------------------------------------------------------------
+| SESIÓN
+|--------------------------------------------------------------------------
+| La sesión debe iniciarse antes de cargar cualquier archivo que pueda
+| generar contenido, espacios o encabezados.
+*/
+
+ini_set("session.save_path", "/tmp");
+
+session_name("TECNOFERIASESSID");
+
+session_set_cookie_params([
+    "lifetime" => 0,
+    "path" => "/",
+    "domain" => "",
+    "secure" => !empty($_SERVER["HTTPS"])
+        && $_SERVER["HTTPS"] !== "off",
+    "httponly" => true,
+    "samesite" => "Lax"
+]);
+
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    $sesionIniciada = session_start();
+
+    if (!$sesionIniciada) {
+        error_log(
+            "No se pudo iniciar la sesión"
+            . " | save_path=" . session_save_path()
+            . " | writable="
+            . (is_writable(session_save_path()) ? "si" : "no")
+        );
+
+        http_response_code(500);
+        exit("No se pudo iniciar la sesión del sistema.");
+    }
+}
+
 require_once("../config/app.php");
 require_once("../config/database.php");
 require_once("../config/image_upload.php");
-
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 
 function h($valor): string
 {
