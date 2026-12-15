@@ -376,7 +376,7 @@ $paginaActual = basename($_SERVER["PHP_SELF"]);
                     class="form-control form-control-sm me-2"
                     placeholder="Buscar..."
                     value="<?= htmlspecialchars(
-                        $_GET["q"] ?? "",
+                        is_string($_GET["q"] ?? null) ? $_GET["q"] : "",
                         ENT_QUOTES,
                         "UTF-8"
                     ) ?>"

@@ -1,5 +1,6 @@
 <?php
-ini_set("display_errors", 1);
+ini_set("display_errors", "0");
+ini_set("log_errors", "1");
 error_reporting(E_ALL);
 
 require_once("../config/database.php");
@@ -73,7 +74,7 @@ function crearUrlBusqueda(
 |--------------------------------------------------------------------------
 */
 
-$criterio = trim($_GET["q"] ?? "");
+$criterio = trim(is_string($_GET["q"] ?? null) ? $_GET["q"] : "");
 
 $porPaginaFerias = 6;
 $porPaginaUsuarios = 6;
@@ -112,6 +113,8 @@ $totalPaginasPublicaciones = 1;
 |--------------------------------------------------------------------------
 */
 
+$errorBusqueda = false;
+try {
 if ($criterio !== "") {
 
     $termino = "%" . $criterio . "%";
@@ -124,13 +127,15 @@ if ($criterio !== "") {
 
     $sql = "SELECT COUNT(*)
             FROM ferias
-            WHERE titulo ILIKE :criterio
-               OR descripcion ILIKE :criterio
-               OR ubicacion ILIKE :criterio
-               OR categoria ILIKE :criterio";
+            WHERE estado_publicacion = 'publicada'
+              AND (titulo ILIKE :criterio1 OR descripcion ILIKE :criterio2
+               OR ubicacion ILIKE :criterio3 OR categoria ILIKE :criterio4)";
 
     $stmt = $conn->prepare($sql);
-    $stmt->bindValue(":criterio", $termino);
+    $stmt->bindValue(":criterio1", $termino);
+    $stmt->bindValue(":criterio2", $termino);
+    $stmt->bindValue(":criterio3", $termino);
+    $stmt->bindValue(":criterio4", $termino);
     $stmt->execute();
 
     $totalFerias = (int) $stmt->fetchColumn();
@@ -163,10 +168,9 @@ if ($criterio !== "") {
             LEFT JOIN users
                 ON ferias.organizador_id = users.id
 
-            WHERE ferias.titulo ILIKE :criterio
-               OR ferias.descripcion ILIKE :criterio
-               OR ferias.ubicacion ILIKE :criterio
-               OR ferias.categoria ILIKE :criterio
+            WHERE ferias.estado_publicacion = 'publicada'
+              AND (ferias.titulo ILIKE :criterio1 OR ferias.descripcion ILIKE :criterio2
+               OR ferias.ubicacion ILIKE :criterio3 OR ferias.categoria ILIKE :criterio4)
 
             ORDER BY
                 ferias.fecha ASC,
@@ -177,7 +181,10 @@ if ($criterio !== "") {
 
     $stmt = $conn->prepare($sql);
 
-    $stmt->bindValue(":criterio", $termino);
+    $stmt->bindValue(":criterio1", $termino);
+    $stmt->bindValue(":criterio2", $termino);
+    $stmt->bindValue(":criterio3", $termino);
+    $stmt->bindValue(":criterio4", $termino);
     $stmt->bindValue(
         ":limite",
         $porPaginaFerias,
@@ -201,12 +208,11 @@ if ($criterio !== "") {
 
     $sql = "SELECT COUNT(*)
             FROM users
-            WHERE nombre ILIKE :criterio
-               OR email ILIKE :criterio
-               OR rol ILIKE :criterio";
+            WHERE estado_verificacion = 'verificado'
+              AND nombre ILIKE :criterio1";
 
     $stmt = $conn->prepare($sql);
-    $stmt->bindValue(":criterio", $termino);
+    $stmt->bindValue(":criterio1", $termino);
     $stmt->execute();
 
     $totalUsuarios = (int) $stmt->fetchColumn();
@@ -234,15 +240,12 @@ if ($criterio !== "") {
     $sql = "SELECT
                 id,
                 nombre,
-                email,
-                rol,
                 created_at,
                 foto_perfil
             FROM users
 
-            WHERE nombre ILIKE :criterio
-               OR email ILIKE :criterio
-               OR rol ILIKE :criterio
+            WHERE estado_verificacion = 'verificado'
+              AND nombre ILIKE :criterio1
 
             ORDER BY
                 nombre ASC,
@@ -253,7 +256,7 @@ if ($criterio !== "") {
 
     $stmt = $conn->prepare($sql);
 
-    $stmt->bindValue(":criterio", $termino);
+    $stmt->bindValue(":criterio1", $termino);
     $stmt->bindValue(
         ":limite",
         $porPaginaUsuarios,
@@ -284,12 +287,15 @@ if ($criterio !== "") {
             LEFT JOIN ferias
                 ON publicaciones.feria_id = ferias.id
 
-            WHERE publicaciones.contenido ILIKE :criterio
-               OR users.nombre ILIKE :criterio
-               OR ferias.titulo ILIKE :criterio";
+            WHERE ferias.estado_publicacion = 'publicada'
+              AND users.estado_verificacion = 'verificado'
+              AND (publicaciones.contenido ILIKE :criterio1
+               OR users.nombre ILIKE :criterio2 OR ferias.titulo ILIKE :criterio3)";
 
     $stmt = $conn->prepare($sql);
-    $stmt->bindValue(":criterio", $termino);
+    $stmt->bindValue(":criterio1", $termino);
+    $stmt->bindValue(":criterio2", $termino);
+    $stmt->bindValue(":criterio3", $termino);
     $stmt->execute();
 
     $totalPublicaciones =
@@ -347,9 +353,10 @@ if ($criterio !== "") {
             LEFT JOIN ferias
                 ON publicaciones.feria_id = ferias.id
 
-            WHERE publicaciones.contenido ILIKE :criterio
-               OR users.nombre ILIKE :criterio
-               OR ferias.titulo ILIKE :criterio
+            WHERE ferias.estado_publicacion = 'publicada'
+              AND users.estado_verificacion = 'verificado'
+              AND (publicaciones.contenido ILIKE :criterio1
+               OR users.nombre ILIKE :criterio2 OR ferias.titulo ILIKE :criterio3)
 
             ORDER BY
                 publicaciones.created_at DESC,
@@ -360,7 +367,9 @@ if ($criterio !== "") {
 
     $stmt = $conn->prepare($sql);
 
-    $stmt->bindValue(":criterio", $termino);
+    $stmt->bindValue(":criterio1", $termino);
+    $stmt->bindValue(":criterio2", $termino);
+    $stmt->bindValue(":criterio3", $termino);
     $stmt->bindValue(
         ":limite",
         $porPaginaPublicaciones,
@@ -376,6 +385,12 @@ if ($criterio !== "") {
 
     $publicaciones =
         $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+} catch (PDOException $e) {
+    error_log("Error en buscar.php: " . $e->getMessage());
+    $errorBusqueda = true;
+    $totalFerias = $totalUsuarios = $totalPublicaciones = 0;
 }
 
 $totalResultados =
@@ -407,7 +422,7 @@ require_once("../templates/breadcrumb.php");
             Resultados de búsqueda
         </h1>
 
-        <?php if ($criterio !== "") : ?>
+        <?php if ($criterio !== "" && !$errorBusqueda) : ?>
 
             <p class="mb-1">
                 Criterio buscado:
@@ -468,7 +483,9 @@ require_once("../templates/breadcrumb.php");
 
     </form>
 
-    <?php if ($criterio === "") : ?>
+    <?php if ($errorBusqueda) : ?>
+        <div class="alert alert-danger">No se pudo completar la búsqueda. Intentá nuevamente.</div>
+    <?php elseif ($criterio === "") : ?>
 
         <div class="alert alert-info">
             Ingresá un criterio para comenzar la búsqueda.
@@ -900,27 +917,9 @@ require_once("../templates/breadcrumb.php");
                                         ) ?>
                                     </h3>
 
-                                    <p class="mb-2">
+                                    
 
-                                        <span
-                                            class="badge bg-success"
-                                        >
-                                            <?= escapar(
-                                                $usuario["rol"]
-                                            ) ?>
-                                        </span>
-
-                                    </p>
-
-                                    <p
-                                        class="small
-                                               text-muted
-                                               mb-2"
-                                    >
-                                        <?= escapar(
-                                            $usuario["email"]
-                                        ) ?>
-                                    </p>
+                                    
 
                                     <p class="small text-muted">
 
